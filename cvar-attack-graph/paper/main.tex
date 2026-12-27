@@ -1,0 +1,478 @@
+% =====================================================================================
+%  main.tex  --  IEEEtran, journal mode.  Compile with pdflatex + bibtex.
+%  All numbers were recomputed with CVEs published 2024-2026 (see Table II and the Experimental Setup).
+%  Remaining red [TODO] items (authors, funding, repository URL, reference details) must be completed by the authors;
+%  set \draftfalse below to hide them once done.
+% =====================================================================================
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{array}
+\usepackage{textcomp}
+\usepackage{stfloats}
+\usepackage{url}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+% ---- draft markers ------------------------------------------------------------------
+\newif\ifdraft \drafttrue
+\newcommand{\todo}[1]{\ifdraft\textcolor{red}{[TODO: #1]}\fi}
+% ---- notation -----------------------------------------------------------------------
+\newcommand{\CVaR}{\mathrm{CVaR}}
+\newcommand{\E}{\mathbb{E}}
+
+\begin{document}
+\title{Risk-Aware and Threat-Informed Cyber Defense Allocation for Digital Manufacturing: A CVaR Attack-Graph Model with Calibrated Exploit Intelligence}
+\author{First Author,~\IEEEmembership{Member,~IEEE,}
+        and~Second Author,~\IEEEmembership{Member,~IEEE}% <-- edit names and membership
+\thanks{Manuscript received Month DD, YYYY; revised Month DD, YYYY. \todo{funding statement, or delete}}
+\thanks{The authors are with the Department of Industrial Engineering, University name, City, Country (e-mail: author@university.edu).}}
+\markboth{IEEE Transactions (journal name to be set), Vol.~XX, No.~X, Month YYYY}%
+{Author \MakeLowercase{\textit{et al.}}: Risk-Aware and Threat-Informed Cyber Defense for Digital Manufacturing}
+\maketitle
+
+\begin{abstract}
+Connected manufacturing plants must decide where to spend a limited cybersecurity budget across blocking attack paths and detecting attacks, while exploit activity is uncertain and a few severe incidents can dominate the loss. We extend a published two-stage stochastic attack-graph model for IT/OT manufacturing in three ways: (i)~a conditional value-at-risk (CVaR) term that controls tail losses, (ii)~arc success probabilities calibrated from three public threat signals (CVSS exploitability, EPSS and the CISA Known Exploited Vulnerabilities catalog) with explicit uncertainty, and (iii)~a detection portfolio chosen before the attack, which makes the decision timing explicit. The model is solved by sample average approximation (SAA) as a mixed-integer program; we also derive an exact Benders decomposition whose second stage has a closed form. We evaluate it on a nine-node illustrative graph and on synthetic layered IT/OT graphs of 50 to 200 nodes populated with real CVEs published from 2024 to 2026, using paired statistics over ten graphs per size, SAA optimality bounds, value of the stochastic solution, and tests in alternative threat worlds, and on a case study of a stylised CNC machining plant. At 200 nodes the CVaR plan lowers CVaR$_{90}$ by \$365 (95\% CI $\pm$199) and the worst-case loss by \$401 ($\pm$220) relative to the risk-neutral plan, at a premium of \$143 ($\pm$106) in spend plus expected loss. At 50 and 100 nodes the tail reductions are smaller and only marginally significant, and the gain in the overall objective is within sampling noise. A plan built from CVSS-only inputs, which cuts the entry arcs into the few IT hosts with DMZ access, leaves no tail loss and has an objective only \$35 to \$66 above that of the CVaR plan, and a greedy heuristic on the CVaR objective is statistically as good as the exact model at 50 and 100 nodes. The decision is sensitive to the weight given to exploit evidence: the plan changes at a single threshold of the mixing parameter, and the CVE chosen for a hub node can change it. On the case study the CVaR plan protects the last hops to the machines, cuts the CVaR$_{90}$ from \$492 to \$55 and has a lower objective than the risk-neutral plan, the greedy heuristic and a perimeter-first rule, but where it spends depends on the arc cost assumptions. We report these negative and sensitivity results together with an open-source implementation.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Attack graphs, conditional value-at-risk, cybersecurity investment, digital manufacturing, EPSS, industrial control systems, stochastic optimization.
+\end{IEEEkeywords}
+
+\IEEEpeerreviewmaketitle
+
+%% ====================================================================================
+\section{Introduction}
+\label{sec:intro}
+\IEEEPARstart{M}{anufacturers} connect enterprise IT systems to industrial control and production equipment (OT) to gain visibility and flexibility. The same connections create paths through which an intrusion on an office computer can reach a controller or a machine tool. For a CNC machine, a manipulated part program can produce defective parts, damage tooling or stop production, so the consequence is physical and financial rather than purely informational. A plant cannot protect every path and every asset: it must choose where to place a limited budget.
+
+Attack graphs are a common way to reason about this problem. Nodes are assets or privileges, arcs are exploitable steps, and each arc has a probability of success. Stochastic interdiction models choose which arcs to block, and which detection measures to deploy, to minimise the attacker's expected success or the defender's expected loss~\cite{bhuiyan2016,keith2024,medina2025}. Medina \textit{et al.}~\cite{medina2025} proposed a two-stage stochastic model for a CNC manufacturing environment, solved by sample average approximation with Benders decomposition. Their model is, to our knowledge, the closest published formulation to the one studied here, and we use it as our baseline.
+
+Three limitations of this class of models motivate our work. First, minimising the expected loss hides rare and severe attacks, which are the ones a plant can least afford. Risk-averse interdiction with CVaR exists for abstract cyber networks~\cite{bhuiyan2021} but, to our knowledge, has not been combined with a manufacturing attack graph and data-driven threat inputs. Second, arc probabilities are assumed known; the baseline paper itself lists dynamic threat-intelligence integration as future work. Public sources now provide complementary signals: CVSS describes how easy a flaw is to exploit in principle~\cite{cvss31}, EPSS estimates the probability of exploitation activity in the wild~\cite{jacobs2021}, and the CISA KEV catalog lists flaws known to be exploited~\cite{cisakev}. None of them is the probability that an attacker succeeds on one arc of one plant, so a careful mapping is needed. Third, in the baseline the detection strategy is chosen after the attack outcomes are realised. A detection capability such as vibration monitoring must be installed before an attack, so we treat it as a first-stage investment.
+
+\textbf{Contributions.} (1)~We formulate a risk-aware two-stage model with a CVaR objective and a first-stage detection portfolio, and we make the decision timing explicit. (2)~We propose a calibration of arc probabilities from CVSS, EPSS and KEV that carries uncertainty into the scenarios, and we test how sensitive the decision is to it. (3)~We provide an evaluation protocol for this class of models: a layered IT/OT graph generator populated with real CVEs, paired statistics over repeated graphs, SAA optimality bounds, value of the stochastic solution (VSS) and of perfect information (EVPI), and tests of plans in alternative threat worlds, applied also to a stylised CNC machining plant built on the Purdue reference model. (4)~We report what the experiments do and do not show. The risk term lowers tail loss at every size we tested but improves the overall objective significantly only on the largest graphs; an exact solution is clearly better than a greedy heuristic on the same objective only at 200 nodes; a plan built from CVSS-only inputs is a strong baseline on these graphs; and the plan changes at a threshold of the evidence-weight parameter. The code and data are released.\footnote{\todo{repository URL}}
+
+The rest of the paper is organised as follows. Section~\ref{sec:related} reviews related work. Section~\ref{sec:method} presents the model and the calibration. Section~\ref{sec:setup} describes the data and the experiments, Section~\ref{sec:results} reports the results on synthetic graphs, Section~\ref{sec:case} presents a case study on a stylised CNC machining plant, and Sections~\ref{sec:discussion} and~\ref{sec:conclusion} discuss limitations and conclude.
+
+%% ====================================================================================
+\section{Related Work}
+\label{sec:related}
+\textbf{Attack-graph interdiction.} Bhuiyan \textit{et al.}~\cite{bhuiyan2016} minimise the expected maximum cyber risk on an attack graph with probabilistic attack success. Keith \textit{et al.}~\cite{keith2024} build an IT/OT attack graph for semiconductor wafer fabrication and solve a two-stage, budget-constrained stochastic interdiction problem with sample-average methods. Both optimise an expected quantity and do not use an explicit tail-risk measure.
+
+\textbf{Risk-averse models.} CVaR~\cite{rockafellar2000} is a standard coherent risk measure for stochastic programs. Bhuiyan \textit{et al.}~\cite{bhuiyan2021} apply it to a bi-level stochastic interdiction model for cyber risk in an abstract network. That setting does not model manufacturing assets, production consequences or plant-level threat intelligence.
+
+\textbf{Manufacturing cyber-physical security.} Rahman \textit{et al.}~\cite{rahman2024} develop a taxonomy and cyber-physical attack graphs for manufacturing that trace attack paths to physical consequences. The work is a risk-assessment framework and does not optimise a budgeted defense under uncertainty. Medina \textit{et al.}~\cite{medina2025} combine a CNC manufacturing attack graph with a two-stage stochastic model, detection strategies (vibration monitoring, periodic spindle re-zeroing and cyber-informed engineering) and a CVE/CVSS-based characterisation of vulnerabilities. They assume that attack probabilities are known and point to dynamic threat intelligence as future work.
+
+\textbf{Threat intelligence.} CVSS~\cite{cvss31} scores severity and exploitability from vulnerability characteristics. EPSS~\cite{jacobs2021} is a data-driven estimate of the probability that a vulnerability will be exploited in the wild within a time window. The CISA KEV catalog~\cite{cisakev} lists vulnerabilities with evidence of exploitation. We use all three as complementary inputs, with the caveat that exploitation in the wild is not success against a given plant.
+
+Table~\ref{tab:positioning} summarises the positioning. The idea of CVaR in cyber interdiction, of stochastic manufacturing IT/OT models, and of using threat intelligence in risk scoring are each established. The contribution of this paper is their combination in one manufacturing model, an explicit calibration with uncertainty, and an evaluation that reports where each element helps. \todo{verify each entry of Table~\ref{tab:positioning} against the full text of the cited papers before submission}
+
+\begin{table}[t]
+\caption{Positioning against the closest studies (Y: yes, --: not in the reviewed scope).}
+\label{tab:positioning}
+\centering\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Capability & \cite{bhuiyan2016} & \cite{bhuiyan2021} & \cite{rahman2024} & \cite{keith2024} & \cite{medina2025} & Ours \\
+\midrule
+Stochastic attack-graph opt. & Y & Y & -- & Y & Y & Y \\
+Manufacturing IT/OT context & -- & -- & Y & Y & Y & Y \\
+Budgeted defense allocation & Y & Y & -- & Y & Y & Y \\
+Explicit CVaR objective & -- & Y & -- & -- & -- & Y \\
+CVSS+EPSS+KEV calibration & -- & -- & -- & -- & -- & Y \\
+First-stage detection set & -- & -- & -- & -- & -- & Y \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ====================================================================================
+\section{Model and Calibration}
+\label{sec:method}
+\subsection{Attack graph and baseline}
+Let $G=(\mathcal N,\mathcal A)$ be a directed acyclic attack graph with entry nodes $\mathcal N_E$ (where an attacker can start) and target nodes $\mathcal N_T$ (production assets). Each target $t$ has a loss $\ell_t$ if compromised. Blocking arc $a$ costs $c_a$ units at $\kappa$ dollars per unit, with a budget of $B$ units. For a scenario $s$, arc $(i,j)$ has success probability $p^s_{ij}$. Let $z^s_j\in[0,1]$ be the success level of the most likely attack path reaching node $j$, with $z^s_e=1$ for entry nodes. Following the maximum-path convention of the interdiction literature, an unblocked arc propagates $z^s_j \ge p^s_{ij}z^s_i$, and a blocked arc ($x_{ij}=1$) propagates nothing. \todo{check that this matches the propagation rule of~\cite{medina2025}}
+
+The baseline~\cite{medina2025} chooses arcs to block in the first stage and, after the attack outcomes are realised, one detection strategy in the second stage, minimising the expected loss.
+
+\subsection{Risk-aware model with first-stage detection}
+We add a detector set $\mathcal K$ (here vibration monitoring, spindle re-zeroing and CIE), each with cost $f_k$ and loss-reduction factor $d_k\in[0,1]$, and we choose which detectors to deploy in the first stage, together with the blocked arcs. The decision variables are $x_a\in\{0,1\}$ (block arc $a$), $D_k\in\{0,1\}$ (deploy detector $k$). For $S$ scenarios the model is
+\begin{align}
+\min\;& \kappa\!\sum_{a}c_a x_a+\sum_k f_kD_k+\frac1S\sum_s L^s \notag\\
+& +\lambda\Big(\eta+\frac{1}{(1-\alpha)S}\sum_s u^s\Big) \label{eq:obj}\\
+\text{s.t. }& \sum_a c_a x_a\le B,\quad \sum_k D_k\le K_{\max}, \label{eq:budget}\\
+& z^s_j\ge p^s_{ij}\,z^s_i-x_{ij}\quad \forall (i,j)\in\mathcal A,\ \forall s, \label{eq:prop}\\
+& y^s_{tk}\le z^s_t,\quad y^s_{tk}\le D_k, \notag\\
+& \zeta^s_t\ge z^s_t-\sum_k d_k\,y^s_{tk}, \label{eq:det}\\
+& L^s=\sum_{t\in\mathcal N_T}\ell_t\,\zeta^s_t,\quad u^s\ge L^s-\eta, \notag\\
+& u^s,\ \zeta^s_t,\ z^s_j\ge 0. \label{eq:cvar}
+\end{align}
+The last two terms of~\eqref{eq:obj} are the Rockafellar--Uryasev form of $\lambda\,\CVaR_\alpha(L)$~\cite{rockafellar2000}. With $\lambda=0$ the model is risk-neutral. Constraints~\eqref{eq:det} linearise the product of the detector choice and the propagation level: since $D_k$ is binary, $y^s_{tk}=D_kz^s_t$ at an optimum. The residual loss factor is $\max\{0,1-\sum_k d_kD_k\}$, so the detection effect is additive and capped only by zero. This is an assumption; Section~\ref{sec:results} tests a cap.
+
+\subsection{Calibration of arc probabilities}
+For the CVE assigned to a node $j$ we compute three quantities: the CVSS v3.1 exploitability sub-score normalised by its maximum, $S_j=8.22\,(AV\cdot AC\cdot PR\cdot UI)/3.887\in(0,1]$; the EPSS score $e_j$; and the KEV flag. The arc into $j$ uses the CVE of its destination node. In each scenario,
+\begin{align}
+E^s_j&\sim \mathrm{Beta}\big(\mu_j\kappa_B,\,(1-\mu_j)\kappa_B\big),\notag\\
+\mu_j&=\begin{cases}\max\{e_j,0.5\}&\text{if }j\in\text{KEV}\\ e_j&\text{otherwise,}\end{cases}\label{eq:beta}\\
+p^s_{ij}&=\mathrm{clip}\Big(S_j\big(\rho+(1-\rho)E^s_j\big)\Big),\label{eq:p}
+\end{align}
+The clip limits probabilities to $[0.01,0.99]$. Here $\rho\in[0,1]$ is a floor that keeps an arc with a low EPSS score from being treated as harmless, and $\kappa_B=20$ controls dispersion. EPSS is not used directly as an arc success probability because it measures exploitation activity in general, not success against a plant; the factor $S_j$ bounds the probability by the technical ease of the exploit. Arcs into the same node share the draw $E^s_j$ and are therefore correlated. We use $\rho=0.3$ by default and study its effect. As a baseline for the inputs used in earlier work, we also generate a CVSS-only world with $p^s_{ij}\sim\mathcal N(\text{base}_j/10,\,0.1^2)$ clipped to $[0.01,0.99]$.
+
+\subsection{Solution methods}
+We solve the extensive form of~\eqref{eq:obj}--\eqref{eq:cvar} with $S$ scenarios sampled from the calibrated distribution (SAA~\cite{kleywegt2002}). We use two MIP solvers, CBC and HiGHS~\cite{huangfu2018}, and an exact multi-cut Benders decomposition~\cite{benders1962}. The second stage has a closed form: for a fixed plan, $z^s$ follows by propagation along the DAG, $z_j=\max\{0,\max_{(i,j)}(p_{ij}z_i-x_{ij})\}$. Hence the expected unprotected loss $Z^s(x)=\sum_t\ell_tz^s_t$ is convex and piecewise linear in $x$, and a subgradient is obtained from one backward pass: the coefficient of $x_a$ in the cut is the accumulated downstream loss if $a$ is the arg-max arc into its head node, and zero otherwise. Detectors enter only through the residual factor $r_c=\max\{0,1-\sum_{k\in c}d_k\}$ for each admissible detector set $c$ (seven sets when at most two of three detectors are allowed), chosen by binary variables in the master problem. We validated that Benders returns the same objective as the extensive form.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=2.2mm, every node/.style={font=\scriptsize}, box/.style={draw,rounded corners=1pt,align=center,minimum width=1.25cm,minimum height=0.8cm,inner sep=1.5pt}, >=Stealth]
+\node[box] (a) {NVD, EPSS,\\KEV};
+\node[box,right=of a] (b) {CVE per\\node};
+\node[box,right=of b] (c) {Calibrated\\scenarios};
+\node[box,right=of c] (d) {CVaR\\two-stage MIP};
+\node[box,right=of d] (e) {Plan: arcs\\+ detectors};
+\draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d); \draw[->] (d)--(e);
+\end{tikzpicture}
+\caption{Pipeline: public threat data are mapped to the nodes of the attack graph, converted into probability scenarios, and used by the risk-aware model.}
+\label{fig:pipeline}
+\end{figure}
+
+%% ====================================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+\textbf{Threat data.} We searched the NVD~\cite{nvd} by component keyword for CVEs published from 1 January 2024 with a CVSS base score of at least 7.0. Where NVD holds a CVSS v3.x score we used its vector; where it holds only a v4.0 score (5 of the retained entries) we mapped the v4 metrics to the equivalent v3.1 metrics (attack vector, complexity, privileges, user interaction, scope and impact). We obtained EPSS scores~\cite{epssapi} on 26 December 2026 and flagged CVEs in the KEV catalog~\cite{cisakev}, for 15 component types (database server, SCADA, engineering software, industrial router, PLCs, CNC controllers, historian, MES, ERP and common IT clients). The keyword search also matched unrelated software (for example web applications that merely mention a database), and 34 of 169 entries were removed by manual screening, leaving 135 candidates, of which 52 were published in 2024, 26 in 2025 and 57 in 2026. One CVE was selected per node of the illustrative graph by fixed rules: component match, remote vector, high integrity or availability impact, a CVE identifier of 2024 or later (the CISA catalog added some old identifiers in bulk in 2026), a description supporting the effect, highest EPSS, with KEV as tie-breaker (Table~\ref{tab:cves}); for the database node we preferred a server vulnerability to a client library with a higher EPSS score. None of the seven selected CVEs is in the KEV catalog.
+
+\begin{table}[t]
+\caption{CVE assigned to each node of the illustrative graph.}
+\label{tab:cves}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Node & Product & CVE & Published & EPSS \\
+\midrule
+A & Oracle Database & CVE-2026-127507 & 2026-12 & 0.51 \\
+B & ScadaBR & CVE-2026-8603 & 2026-05 & 0.014 \\
+C & CODESYS runtime & CVE-2026-127148 & 2026-11 & 0.025 \\
+D & Hirschmann HiEOS & CVE-2024-14034 & 2026-04 & 0.005 \\
+T1 & ControlLogix module & CVE-2025-7353 & 2025-08 & 0.009 \\
+T2 & Tormach PathPilot & CVE-2024-22811 & 2024-04 & 0.004 \\
+T3 & WebErpMesv2 MES & CVE-2026-49827 & 2026-08 & 0.005 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Illustrative graph.} A nine-node graph with entry nodes E1, E2, intermediate nodes A--D, and targets T1--T3, with 13 arcs (E1$\to$A, E1$\to$B, E2$\to$B, E2$\to$C, A$\to$D, B$\to$D, B$\to$C, C$\to$D, A$\to$T1, D$\to$T1, D$\to$T2, C$\to$T3, D$\to$T3). Losses and costs are placeholders chosen for illustration; the graph reproduces the structure of the model, not the data of~\cite{medina2025}. We confirmed that our implementation of the baseline formulation behaves as expected on it (budget plateau, detector choice) before adding the extensions.
+
+\textbf{Layered IT/OT graphs.} To study scale we generate graphs with entry, IT, DMZ, OT-supervisory and field-device layers (four hops; deeper graphs make losses vanish because probabilities multiply along a path). Entry and target nodes are 5\% and 8\% of the nodes, and the rest is split 40/20/40 across the three middle layers. Each node connects to two or three nodes of the next layer. In the \emph{segmented} topology, only about 12\% of IT hosts (at least two) have arcs to the DMZ, as in a plant with a jump-host policy. Arc costs are uniform integers in $\{1,\dots,4\}$ units at $\kappa=\$60$ per unit, target losses are uniform in $[\$900,\$2300]$, and the budget is 15\% of the total arc cost. Each node receives a real CVE drawn from the components of its zone; the OT pools have a median EPSS score of 0.007 and the IT pools of 0.049. Detector parameters are in Table~\ref{tab:detectors}, with at most two detectors. We use graphs of 50, 100 and 200 nodes, ten graphs per size, and $S=30$ training scenarios; the cap-on-detection test also uses three graphs of 400 nodes.
+
+\begin{table}[t]
+\caption{Detection measures (costs and effects are assumptions).}
+\label{tab:detectors}
+\centering\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Detector & Cost (\$) & Loss reduction $d_k$ \\
+\midrule
+Vibration monitoring & 400 & 0.50 \\
+Spindle re-zeroing & 900 & 0.65 \\
+Cyber-informed engineering (CIE) & 1500 & 0.60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Methods compared.} (i)~CVaR model ($\lambda=1$, $\alpha=0.9$), the proposed method; (ii)~risk-neutral model ($\lambda=0$) with calibrated inputs; (iii)~risk-neutral model with CVSS-only inputs, representing the input assumptions of earlier work; (iv)~greedy on the expected-loss objective; (v)~greedy on the CVaR objective; (vi)~an arc ranking by the saving from blocking each arc alone per unit cost; (vii)~an arc ranking by CVSS; (viii)~no defense.
+
+\textbf{Evaluation protocol.} Plans are trained on 30 scenarios and evaluated on 1000 fresh scenarios from the same calibrated world. We report the model objective (spend $+\E[L]+\CVaR_{90}$), spend plus expected loss, $\CVaR_{90}$ and the worst loss. Differences between methods are paired by graph and reported as means with 95\% confidence intervals (Student $t$, nine degrees of freedom). To check sampling error we use the bounds of Mak, Morton and Wood~\cite{mak1999}: the mean of the optimal values of $M=8$ independent SAA problems estimates a lower bound on the true optimum, and the plan of one batch evaluated on 5000 fresh scenarios gives an upper bound. We also compute VSS and EVPI for the risk-neutral problem. To reduce the circularity of testing in the world that generated the plan, plans are also tested in seven alternative worlds: CVSS-only; $\rho\in\{0.1,0.5,0.7\}$; a noisier Beta ($\kappa_B=5$); and the same graph with a different real CVE at every node. Regret in a world is the objective minus that of the best plan in that world, averaged over graphs. All experiments were run with Python, PuLP/CBC 2.9, HiGHS and SciPy on a two-core workstation without a GPU.
+
+%% ====================================================================================
+\section{Results}
+\label{sec:results}
+\subsection{Calibrated inputs change the decision}
+Table~\ref{tab:calib} compares the plan chosen on the illustrative graph under different probability inputs; regret is measured in the calibrated world with $\rho=0.3$. With CVSS-only inputs, which make every arc likely (base scores 8.2 to 9.8), the model blocks no arc and buys two detectors. With EPSS only, almost every arc is harmless and the plan is empty. With the calibrated inputs it blocks one arc, from entry E1 into the database server, the only node whose CVE has a non-negligible EPSS score (0.51). All seven CVEs have the maximum exploitability sub-score ($S_j=1$), so CVSS exploitability cannot separate the arcs and EPSS is what differentiates them. The choice of inputs thus changes both the plan and its cost, which is the reason to calibrate. As the next subsection shows, the result depends on how much weight is given to the exploit evidence.
+
+\begin{table}[t]
+\caption{Plan chosen on the illustrative graph for different probability inputs.}
+\label{tab:calib}
+\centering\scriptsize
+\begin{tabular}{@{}llr@{}}
+\toprule
+Input & Plan & Regret (\$) \\
+\midrule
+CVSS only & 0 arcs, 2 detectors & 667 \\
+EPSS only & 0 arcs, no detector & 783 \\
+Calibrated, $\rho\in[0.1,0.3]$ & 1 arc: E1$\to$A & 0 \\
+Calibrated, $\rho=0.5$ & 3 arcs: B$\to$D, C$\to$D, E1$\to$A & 49 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sensitivity to the evidence weight and to the CVE choice}
+A sweep of 16 values of $\rho$ with five independent SAA samples of 60 scenarios gives the same one-arc plan (E1$\to$A) for all $\rho\in[0.10,0.30]$ in all five samples (four of five at $\rho=0.05$). At $\rho=0.35$ the plan switches to three arcs (B$\to$D, C$\to$D, E1$\to$A), which is stable up to $\rho=0.60$; at $\rho=0.65$ four of five samples add vibration monitoring, and for $\rho\ge0.70$ all samples choose no arcs and two detectors (re-zeroing and vibration). The cost of a wrong $\rho$ is asymmetric (Fig.~\ref{fig:rho}): a plan made at $\rho\le0.30$ has a regret of \$736 if $\rho$ is truly 0.5 and \$2,550 if it is truly 0.7, while the three-arc plan made at $\rho=0.45$ to $0.5$ has a regret of at most \$286 if $\rho$ is truly 0.1 and \$140 if it is truly 0.7. The parameter should therefore be reported with its switch point.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_rho.pdf}
+\caption{Regret of plans made at a low, a medium or a high $\rho$ when the true $\rho$ differs (illustrative graph).}
+\label{fig:rho}
+\end{figure}
+
+We then replaced the CVE of each node by each of two alternatives (one for the CNC node, which has only one alternative). In 11 of 13 swaps the plan did not change. The two exceptions both replace the CVE of the SCADA server, a hub with four arcs: with a SpiderControl CVE (EPSS 0.13) the plan has three arcs (regret \$52), and with a Rapid SCADA CVE (EPSS 0.012) it has two arcs (regret \$39). In 40 random draws of all node CVEs, 70\% give the base plan; the regret relative to the base world has a mean of \$20, a 90th percentile of \$52 and a maximum of \$172. Hub nodes therefore deserve extra care in the CVE mapping, but with this CVE set the cost of a different choice is small.
+
+\subsection{Comparison on layered graphs}
+Table~\ref{tab:main} gives the objective over ten graphs per size, and Table~\ref{tab:paired} the paired differences. The CVaR plan has the lowest mean objective at all three sizes. Against the risk-neutral plan the objective gain is clear only at 200 nodes ($-222\pm132$, better on seven of ten graphs), at a premium of \$143 ($\pm$106) in spend plus expected loss; at 50 and 100 nodes the confidence interval of the objective difference includes zero. The reductions in $\CVaR_{90}$ and in the worst case have the same sign at every size and their intervals exclude zero, although at 100 nodes only just. The CVSS-input plan blocks the arcs from the entry points into the few IT hosts with DMZ access (2.1, 4.0 and 4.1 arcs on average). It leaves zero loss in the test world but spends more up front, and the CVaR plan has a lower objective by \$38 ($\pm$38), \$35 ($\pm$48) and \$66 ($\pm$61) at 50, 100 and 200 nodes, of which only the last is clearly different from zero. The greedy heuristic on the CVaR objective is statistically indistinguishable from the exact model at 50 and 100 nodes; at 200 nodes the exact plan has a lower objective by \$103 ($\pm$89), although on only five of ten graphs, and the $\CVaR_{90}$ of the two plans does not differ significantly. A ranking by the single-arc saving performs poorly, probably because arcs on parallel paths save little when blocked alone; we did not test this explanation separately.
+
+\begin{table}[t]
+\caption{Objective (mean $\pm$ std over ten graphs, 1000 test scenarios).}
+\label{tab:main}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method & 50 nodes & 100 nodes & 200 nodes \\
+\midrule
+CVSS-input, risk-neutral & 288 $\pm$ 80 & 582 $\pm$ 150 & 1196 $\pm$ 115 \\
+Risk-neutral (calibrated) & 299 $\pm$ 105 & 634 $\pm$ 175 & 1352 $\pm$ 241 \\
+\textbf{CVaR (proposed)} & \textbf{250 $\pm$ 57} & \textbf{548 $\pm$ 119} & \textbf{1130 $\pm$ 112} \\
+Greedy, expected loss & 346 $\pm$ 177 & 908 $\pm$ 250 & 1553 $\pm$ 301 \\
+Greedy, CVaR objective & 285 $\pm$ 91 & 782 $\pm$ 305 & 1233 $\pm$ 111 \\
+Single-arc saving rank & 344 $\pm$ 175 & 1029 $\pm$ 384 & 2099 $\pm$ 703 \\
+CVSS rank & 2496 $\pm$ 163 & 4837 $\pm$ 357 & 9983 $\pm$ 322 \\
+No defense & 486 $\pm$ 234 & 1280 $\pm$ 491 & 2539 $\pm$ 873 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{CVaR plan minus comparison plan, paired over ten graphs, mean $\pm$ 95\% CI (negative favours CVaR).}
+\label{tab:paired}
+\centering\scriptsize
+\setlength{\tabcolsep}{0.8pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Versus & Nodes & Objective & Spend+$\E[L]$ & $\CVaR_{90}$ & Worst \\
+\midrule
+\multirow{3}{*}{Risk-neutral} & 50 & $-48\pm60$ & $+40\pm37$ & $-88\pm72$ & $-110\pm91$ \\
+ & 100 & $-87\pm92$ & $+63\pm75$ & $-150\pm147$ & $-179\pm171$ \\
+ & 200 & $-222\pm132$ & $+143\pm106$ & $-365\pm199$ & $-401\pm220$ \\
+\midrule
+\multirow{3}{*}{Greedy (CVaR)} & 50 & $-35\pm57$ & $+22\pm30$ & $-57\pm71$ & $-71\pm89$ \\
+ & 100 & $-234\pm220$ & $-127\pm277$ & $-108\pm132$ & $-128\pm162$ \\
+ & 200 & $-103\pm89$ & $-132\pm106$ & $+30\pm47$ & $+34\pm54$ \\
+\midrule
+\multirow{3}{*}{CVSS-input} & 50 & $-38\pm38$ & $-76\pm63$ & $+39\pm33$ & $+50\pm43$ \\
+ & 100 & $-35\pm48$ & $-115\pm126$ & $+80\pm96$ & $+102\pm122$ \\
+ & 200 & $-66\pm61$ & $-196\pm154$ & $+130\pm111$ & $+146\pm123$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_paired.pdf}
+\caption{Paired difference between the CVaR plan and the risk-neutral plan, mean and 95\% CI over ten graphs.}
+\label{fig:paired}
+\end{figure}
+
+\subsection{Cost--risk trade-off and value of the budget}
+Varying $\lambda$ on five 100-node graphs gives a smooth frontier (Table~\ref{tab:pareto}, Fig.~\ref{fig:pareto}): increasing $\lambda$ from 0 to 2 lowers $\CVaR_{90}$ from \$144 to \$22 and raises spend plus expected loss from \$407 to \$475. At $\lambda=8$ the model buys the full cut of the entry arcs (\$540, no loss) and larger weights change nothing. Budgets between 5\% and 40\% of the total arc cost gave identical plans because the constraint never binds. With absolute budgets on ten graphs the model objective falls from 920 at 2 units to 548 at 12 units and does not improve beyond that, while the plans use 6.7 units on average.
+
+\begin{table}[t]
+\caption{Risk-weight sweep, 100 nodes, five graphs (mean).}
+\label{tab:pareto}
+\centering\footnotesize
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$\lambda$ & Spend & $\E[L]$ & $\CVaR_{90}$ & Worst & Arcs \\
+\midrule
+0 & 288 & 119 & 144 & 190 & 2.8 \\
+0.25, 0.5 & 324 & 85 & 101 & 130 & 2.8 \\
+1 & 444 & 24 & 29 & 38 & 3.6 \\
+2 & 456 & 19 & 22 & 31 & 3.8 \\
+4 & 492 & 8 & 10 & 12 & 3.8 \\
+8 & 540 & 0 & 0 & 0 & 4.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_pareto.pdf}
+\caption{Trade-off between spend plus expected loss and $\CVaR_{90}$ as $\lambda$ varies (100 nodes, five graphs).}
+\label{fig:pareto}
+\end{figure}
+
+\subsection{Sampling error, VSS and EVPI}
+On three graphs of 100 nodes, the estimated optimality gap is $0.0\pm0.0$ dollars for both $S=30$ and $S=100$, and all eight independent batches select the same plan on every graph. The bound is tight here for a simple reason: in these graphs the optimal plan blocks every path, leaves no loss in any scenario, and its objective equals its cost (\$540, \$480 and \$600). The test therefore shows that the plan does not depend on the sample, but it does not measure the sampling error of plans with residual risk, such as those on larger graphs. In the risk-neutral problem the mean-value plan equals the stochastic plan on all three graphs (VSS $=0$) and EVPI is at most \$12.1. Randomness alone does not drive the risk-neutral decision here; the formulation differs from a deterministic one through the risk term.
+
+\subsection{Plans in alternative threat worlds}
+Table~\ref{tab:worlds} shows plans trained in one world and tested in seven. The plans trained with CVSS-only inputs and with $\rho=0.5$ under CVaR both choose the four-arc cut of the entry arcs; it leaves zero loss in every world at a cost of \$582 and has the lowest mean regret. Plans trained at $\rho=0.3$ are cheaper when the world matches but lose heavily when threats are stronger. The CVaR plan trained at $\rho=0.3$ has a clearly lower mean regret than the risk-neutral plan trained in the same world (1,109 against 2,298), but it does not match the full cut. The largest regrets come from the CVSS-only world, in which almost every node is highly exploitable. This qualifies the claim that calibration improves decisions: it does so when the calibration is right, and in this topology a conservative plan is cheap because a narrow bottleneck exists.
+
+\begin{table*}[t]
+\caption{Objective of plans trained in one world (rows) and tested in another (columns), 100 nodes, ten graphs (mean).}
+\label{tab:worlds}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Plan (trained in) & CVSS only & $\rho$ 0.1 & $\rho$ 0.3 & $\rho$ 0.5 & $\rho$ 0.7 & $\kappa_B$ 5 & other CVEs & Mean regret \\
+\midrule
+CVSS-input, risk-neutral & 582 & 582 & 582 & 582 & 582 & 582 & 582 & 62 \\
+Risk-neutral, $\rho$ 0.3 & 11971 & 280 & 635 & 1574 & 3700 & 703 & 864 & 2298 \\
+CVaR, $\rho$ 0.3 & 6278 & 419 & 548 & 935 & 1891 & 570 & 763 & 1109 \\
+Risk-neutral, $\rho$ 0.5 & 2178 & 537 & 561 & 625 & 791 & 563 & 628 & 321 \\
+CVaR, $\rho$ 0.5 & 582 & 582 & 582 & 582 & 582 & 582 & 582 & 62 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Computation and the detection assumption}
+Table~\ref{tab:solver} and Fig.~\ref{fig:solver} compare the solvers on three graphs per size. HiGHS solves the extensive form at 200 nodes in 35 s on average (at most 57 s). CBC is five to seven times slower than HiGHS at 50 and 100 nodes; at 200 nodes it reaches the 1\% gap on two graphs (28 and 39 s) but ends the third after 120 s at a gap of 70\%. Benders returns the same objective but was not faster than HiGHS on these instances (7.4 s against 1.4 s at 100 nodes), so we use the extensive form with HiGHS for the experiments.
+
+\begin{table}[t]
+\caption{Solve time (mean, with the maximum in parentheses) and final gap (mean), three graphs per size, 120 s limit.}
+\label{tab:solver}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}rcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{HiGHS} & \multicolumn{2}{c}{CBC} & \multicolumn{2}{c}{Benders} \\
+Nodes & time (s) & gap & time (s) & gap & time (s) & gap \\
+\midrule
+50 & 0.5 (1) & 0.0\% & 2.4 (4) & 1.0\% & 0.6 (1) & 0.0\% \\
+100 & 1.4 (3) & 0.0\% & 10.4 (14) & 1.0\% & 7.4 (15) & 0.0\% \\
+200 & 34.9 (57) & 0.6\% & 62.9 (121) & 24.1\% & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_solver.pdf}
+\caption{Mean solve time by solver and graph size (log scale).}
+\label{fig:solver}
+\end{figure}
+
+We also tested a cap on what detection can remove, $\zeta\ge r_{\min}z$ with $r_{\min}\in\{0,0.25,0.5\}$, on five graphs per size. At 100 nodes the plans use no detectors and the cap changes nothing. At 200 nodes the uncapped CVaR plan buys one detector on average and has a $\CVaR_{90}$ of \$90; with a cap it buys 0.4 detectors and 5.6 arcs, the $\CVaR_{90}$ rises to \$140 and spend plus expected loss falls from \$1,061 to \$1,025. At 400 nodes (three graphs) the uncapped model returns ``no arcs, two detectors'' (\$1,300, zero loss) on every graph in 33 to 64 s, because two detectors together remove the whole loss; with $r_{\min}=0.5$ it buys one detector and three to five arcs, the $\CVaR_{90}$ is between \$541 and \$726, and the 150 s limit leaves gaps of up to 10\%. The detection assumption therefore matters only for large graphs.
+
+%% ====================================================================================
+\section{Case Study: A Stylised CNC Machining Plant}
+\label{sec:case}
+The layered graphs of Section~\ref{sec:results} are random. To test the model on a topology closer to practice, we built a stylised CNC machining plant that follows the Purdue reference model and the zone structure of ISA/IEC~62443~\cite{williams1994,nist80082}. It is not a measured plant: the topology, arc costs and losses are our assumptions, and we release them with the code. Figure~\ref{fig:case} shows the plant. It has 23 nodes and 34 arcs: three entry points (a phishing e-mail, vendor remote access, and a maintenance laptop or USB device), five enterprise IT nodes, a DMZ with a router and a historian, three site-operations nodes (SCADA server, engineering workstation, MES), a cell router, three PLCs, and six production assets (three CNC machines, a robot cell, a heat-treatment furnace and a conveyor). The vendor and maintenance entry points reach the DMZ, the engineering workstation or a PLC directly, as they often do in practice, so not every path crosses the enterprise network.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_case.pdf}
+\caption{The stylised plant. Node shade shows the EPSS score of the node's CVE; targets are the six production assets with their loss. Red arcs with a cross are blocked by the CVaR plan (base world, budget 10 units).}
+\label{fig:case}
+\end{figure*}
+
+\textbf{Inputs.} Every node except the entry points receives a real CVE of its component type (Table~\ref{tab:casecve}). The $k$-th node of a component takes the CVE with the $k$-th highest EPSS score among remote CVEs with high integrity or availability impact and an identifier of 2024 or later; if there is none, the newest CVE of the component is used (the historian node takes an Ignition CVE published in May 2024 with a 2023 identifier). Losses are between 900 and 2,300 model units (5-axis mill 2,300, furnace 2,100, CNC-2 1,800, robot cell 1,500, CNC-3 1,400, conveyor 900) and follow the assumed downtime and scrap. Arc costs express the relative effort of blocking a conduit: host controls such as locking a PLC program cost 1, firewall rules and allow-lists 2--3, and entry-point controls (e-mail security with multi-factor authentication, a vendor jump host, USB and laptop control) 3--4. The total is 72 units and the budget is 15\% of it, i.e.\ 10 units. Detectors and all other settings are those of Section~\ref{sec:setup}.
+
+\begin{table}[t]
+\caption{CVE assigned to each node of the plant (E1--E3 need none).}
+\label{tab:casecve}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Node & CVE & EPSS & KEV \\
+\midrule
+Office PC (Outlook) & CVE-2024-21413 & 0.947 & yes \\
+Collaboration client (Zoom) & CVE-2026-53413 & 0.050 & no \\
+Admin PC (Windows) & CVE-2025-59287 & 1.000 & yes \\
+ERP server (SAP) & CVE-2026-34256 & 0.003 & no \\
+Enterprise database & CVE-2025-1094 & 0.854 & no \\
+DMZ router / firewall & CVE-2024-14034 & 0.005 & no \\
+DMZ data historian & CVE-2023-39475 & 0.638 & no \\
+SCADA server & CVE-2024-8232 & 0.131 & no \\
+Engineering workstation & CVE-2026-127148 & 0.025 & no \\
+MES server & CVE-2026-49827 & 0.005 & no \\
+Cell network router & CVE-2024-14033 & 0.005 & no \\
+Cell PLC A (Allen-Bradley) & CVE-2024-6242 & 0.111 & no \\
+Cell PLC B (Siemens) & CVE-2025-24811 & 0.006 & no \\
+Cell PLC C (Micro800) & CVE-2025-13823 & 0.002 & no \\
+CNC-1 5-axis mill & CVE-2024-22808 & 0.005 & no \\
+CNC-2 mill & CVE-2024-22811 & 0.004 & no \\
+CNC-3 lathe & CVE-2024-22808 & 0.005 & no \\
+Robot cell & CVE-2024-47100 & 0.003 & no \\
+Heat-treatment furnace & CVE-2025-7353 & 0.009 & no \\
+Conveyor line & CVE-2025-13823 & 0.002 & no \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Plans.} Table~\ref{tab:casemain} gives the plans in the base world, evaluated on 1000 fresh scenarios. With 20 independent training samples of 30 scenarios, the CVaR plan and the risk-neutral plan were each identical in all 20 samples. The CVaR plan blocks five arcs, all on the last hops to the machines (from PLC A to CNC-1, CNC-2 and the furnace, from the cell router to CNC-1, and from PLC B to the robot cell), at \$360. It lowers the expected loss from \$402 without defense to \$46 and the $\CVaR_{90}$ from \$492 to \$55. The risk-neutral plan blocks two of these arcs (\$120) and leaves an expected loss of \$197 and a $\CVaR_{90}$ of \$233; its objective is \$89 higher. PLC A controls three of the six assets and 6,200 of the 10,000 units of loss, which is why the cheap arcs behind it dominate the plans. The plan built from CVSS-only inputs spends the whole budget on eight last-hop arcs (\$600) and leaves no loss; its objective is \$139 higher than that of the CVaR plan. The greedy heuristic on the CVaR objective stops at two arcs, those from the maintenance laptop, and its objective is \$80 higher than that of the exact plan. No plan buys a detector: with detector costs of \$400 to \$1,500 and these losses they do not pay. A rule that blocks the arcs crossing the IT/DMZ boundary first spends \$540 and does not reduce the loss at all, because two of the three entry points bypass the enterprise network.
+
+\begin{table}[t]
+\caption{Plans on the plant in the base world (budget 10 units, 1000 test scenarios).}
+\label{tab:casemain}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Plan & Arcs & Spend & $\E[L]$ & $\CVaR_{90}$ & Worst & Objective \\
+\midrule
+\textbf{CVaR (proposed)} & 5 & 360 & 46 & 55 & 76 & \textbf{461} \\
+Risk-neutral & 2 & 120 & 197 & 233 & 271 & 550 \\
+CVSS-input & 8 & 600 & 0 & 0 & 0 & 600 \\
+Greedy, CVaR objective & 2 & 360 & 81 & 100 & 123 & 541 \\
+IT/DMZ boundary rule & 3 & 540 & 402 & 492 & 611 & 1434 \\
+No defense & 0 & 0 & 402 & 492 & 611 & 894 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Robustness.} The plan grows with the evidence weight $\rho$: no arc at $\rho\le0.1$, the three arcs from PLC A at $\rho=0.2$, five arcs at 0.3, seven at 0.4, and eight (the full last-hop cut, equal to the CVSS-input plan) for $\rho\ge0.5$, with the modal plan in at least nine of ten samples at every $\rho$ except 0.05 and 0.1 (ten of ten at most values). The three arcs from PLC A to CNC-1, CNC-2 and the furnace belong to the plan for every $\rho\ge0.2$. The budget stops binding at 6 units (objective 495 at 3 units, 461 from 6 units on). We also shifted the CVE ranking within every component, which assigns a different real CVE to most nodes (eight re-assignments): the three arcs from PLC A are in the CVaR plan in all eight, while the other arcs vary (the base plan itself appears once). In an earlier version of the cost table, in which entry-point controls cost 1 to 2 units, the CVaR plan blocked instead the two arcs from the maintenance laptop (to the engineering workstation and to PLC A). Where to spend therefore depends on the cost assumptions, which in practice have to come from the plant.
+
+\textbf{Other threat worlds.} Table~\ref{tab:caseworlds} repeats the test of Section~\ref{sec:results} on the plant. As on the random graphs, the plan that cuts all last-hop arcs, here the CVSS-input plan, has the lowest mean regret (123), because it removes the loss in every world for a fixed \$600. The CVaR plan has a much lower regret (532) than the risk-neutral plan (1,564), the greedy plan (2,278) and the boundary rule (3,393).
+
+\begin{table*}[t]
+\caption{Objective of the plans of Table~\ref{tab:casemain} tested in seven worlds, plant of Fig.~\ref{fig:case}.}
+\label{tab:caseworlds}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Plan & CVSS only & $\rho$ 0.1 & $\rho$ 0.3 & $\rho$ 0.5 & $\rho$ 0.7 & $\kappa_B$ 5 & other CVEs & Mean regret \\
+\midrule
+CVSS-input, risk-neutral & 600 & 600 & 600 & 600 & 600 & 600 & 600 & 123 \\
+CVaR, $\rho$ 0.3 & 2947 & 365 & 460 & 805 & 1593 & 473 & 418 & 532 \\
+Risk-neutral, $\rho$ 0.3 & 7230 & 188 & 554 & 1490 & 3755 & 587 & 482 & 1564 \\
+Greedy, CVaR objective & 11959 & 370 & 544 & 1380 & 3955 & 567 & 513 & 2278 \\
+IT/DMZ boundary rule & 12955 & 710 & 1443 & 2962 & 6030 & 1519 & 1470 & 3393 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The case study supports three of the earlier findings on a more realistic topology: the CVaR plan is much safer than the risk-neutral plan, the exact model beats the greedy heuristic (here by 17\% of the objective), and a conservative CVSS-only plan is a strong competitor. It also adds two: a plan that follows the perimeter rule can leave the loss unchanged when entry points bypass the perimeter, and the location of the spending depends on the arc costs.
+
+%% ====================================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+\textbf{What the results support.} A risk term in the objective changes the decision and lowers the tail loss at every size we tested. Its gain in the overall objective over the risk-neutral plan is significant at 200 nodes, at a measured premium in expected cost, and the cost--risk trade-off is a smooth frontier. Calibrated inputs change the plan relative to CVSS-only inputs on the illustrative graph, and the plan is stable under sampling error. A modern MIP solver handles the extensive form up to 400 nodes under the uncapped detection assumption. On the stylised plant the plans are stable across training samples, and the arcs from the most critical controller are part of the plan for every evidence weight above 0.2 and every CVE re-assignment we tried.
+
+\textbf{What they do not support.} The advantage of CVaR in the overall objective is not statistically clear at 50 and 100 nodes. The CVSS-only plan, which cuts the entry arcs into the IT jump hosts, is a strong baseline: it leaves no tail loss and its objective is only \$35 to \$66 higher, because it spends more up front. An exact solution is clearly better than a greedy heuristic on the same objective only at 200 nodes. We found no evidence that calibrated plans are more accurate than the alternatives: in other threat worlds the cheap cut of the entry arcs is the most robust plan, and this holds because the generated topology has a narrow bottleneck.
+
+\textbf{Threat data for OT.} The OT CVEs in our pools have a median EPSS of 0.007 against 0.049 for the IT components, and none is in the KEV catalog, while 22 of the 68 IT entries are. EPSS measures exploitation observed in the wild, which is rarely observed for industrial products, so the calibrated probabilities of OT arcs are probably underestimated; the floor $\rho$ partly compensates, which is another reason its value matters. All seven CVEs of the illustrative graph also have the maximum CVSS exploitability sub-score, so in that graph EPSS is the only signal that separates the arcs.
+
+\textbf{Limitations.} (1)~The graphs and losses are synthetic; only the CVEs are real, and a real plant topology is needed. (2)~The threat worlds are generated by the same family of models; independent evidence such as incident data would give a stronger test. (3)~The mapping from CVSS, EPSS and KEV to arc probabilities involves assumptions ($\rho$, $\kappa_B$, the KEV floor), and the plan changes at a threshold of $\rho$. (4)~Detector costs and effects are assumed, and the additive effect can zero out losses in large graphs. (5)~The SAA test used three graphs whose optimal plans leave no loss, so the bounds coincide trivially. (6)~Every arc into a node uses that node's CVE, which ignores arc-specific exploits; hub nodes dominate the sensitivity. (7)~The CNC node uses the only CNC-controller CVE that met the criteria (published in 2024, for a CNC router controller), because no CVE for Fanuc, Haas, Okuma, Mitsubishi or Siemens SINUMERIK controllers did in the search window; the historian node uses an open-source MES, because the widely deployed Ignition CVEs have 2023 identifiers. One of the seven selected CVEs has only a CVSS v4 score, which we mapped to the v3.1 exploitability metrics, an approximation. (8)~The case-study plant is stylised: its topology, arc costs and losses are assumptions, and the plan depends on the arc costs; a validation on a real plant is still needed. (9)~The keyword search matched unrelated software, and the candidate list was screened by hand (34 of 169 entries removed), which is a subjective step.
+
+%% ====================================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+We extended a stochastic attack-graph defense model for digital manufacturing with a CVaR objective, threat-calibrated arc probabilities and a first-stage detection portfolio, and we evaluated it with paired statistics, SAA bounds and alternative threat worlds. The risk term lowers tail loss at every size and pays off in the overall objective mainly on large graphs; calibration changes the plan but its value depends on an evidence weight that must be stated; and simple heuristics, including a CVSS-only cut of the entry arcs, are competitive on this class of instances. Future work includes a real plant topology, independently generated threat scenarios, justified detector parameters, arc-specific vulnerabilities and larger instances, for which the Benders decomposition derived here may become useful.
+
+\section*{Data and Code Availability}
+The code (model, Benders decomposition, graph generator and experiments) and the CVE tables are available at \todo{repository URL}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{photo}}]{First Author} ... \end{IEEEbiography}
+
+\end{document}

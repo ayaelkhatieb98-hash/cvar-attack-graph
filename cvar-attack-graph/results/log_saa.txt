@@ -1,0 +1,16 @@
+n=100 g0 S=30: LB 540.0+-0.0  UB 540.0+-0.0  gap 0.0+-0.0 (0.0%)  plans 1/8
+n=100 g0 S=100: LB 540.0+-0.0  UB 540.0+-0.0  gap 0.0+-0.0 (0.0%)  plans 1/8
+n=100 g1 S=30: LB 480.0+-0.0  UB 480.0+-0.0  gap 0.0+-0.0 (0.0%)  plans 1/8
+n=100 g1 S=100: LB 480.0+-0.0  UB 480.0+-0.0  gap 0.0+-0.0 (0.0%)  plans 1/8
+n=100 g2 S=30: LB 600.0+-0.0  UB 600.0+-0.0  gap 0.0+-0.0 (0.0%)  plans 1/8
+n=100 g2 S=100: LB 600.0+-0.0  UB 600.0+-0.0  gap 0.0+-0.0 (0.0%)  plans 1/8
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+VSS/EVPI graph 0: RP 540.0 EEV 540.0 WS 527.9 -> VSS 0.0 EVPI 12.1 | out-of-sample VSS 0.0
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+VSS/EVPI graph 1: RP 463.4 EEV 463.4 WS 455.7 -> VSS 0.0 EVPI 7.7 | out-of-sample VSS 0.0
+VSS/EVPI graph 2: RP 305.1 EEV 305.1 WS 305.1 -> VSS 0.0 EVPI 0.0 | out-of-sample VSS 0.0

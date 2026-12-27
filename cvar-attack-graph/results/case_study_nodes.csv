@@ -1,0 +1,21 @@
+node,purdue_level,cve,S,epss,kev
+Office PC (Outlook),4,CVE-2024-21413,1.0,0.9466,1
+Collaboration client (Zoom),4,CVE-2026-53413,0.42,0.05013,0
+Admin PC (Windows),4,CVE-2025-59287,1.0,0.99999,1
+ERP server (SAP),4,CVE-2026-34256,0.73,0.00257,0
+Enterprise database,4,CVE-2025-1094,0.57,0.85361,0
+DMZ router / firewall,3.5,CVE-2024-14034,1.0,0.00509,0
+DMZ data historian,3.5,CVE-2023-39475,1.0,0.63828,0
+SCADA server,3,CVE-2024-8232,1.0,0.13075,0
+Engineering workstation,3,CVE-2026-127148,1.0,0.02506,0
+MES server,3,CVE-2026-49827,1.0,0.00479,0
+Cell network router,2,CVE-2024-14033,1.0,0.00466,0
+Cell PLC A (Allen-Bradley),1,CVE-2024-6242,0.46,0.111,0
+Cell PLC B (Siemens),1,CVE-2025-24811,1.0,0.00639,0
+Cell PLC C (Micro800),1,CVE-2025-13823,0.73,0.00214,0
+CNC-1 5-axis mill,0.5,CVE-2024-22808,1.0,0.00515,0
+CNC-2 mill,0.5,CVE-2024-22811,1.0,0.00441,0
+CNC-3 lathe,0.5,CVE-2024-22808,1.0,0.00515,0
+Robot cell,0.5,CVE-2024-47100,0.73,0.00269,0
+Heat-treatment furnace,0.5,CVE-2025-7353,1.0,0.00897,0
+Conveyor line,0.5,CVE-2025-13823,0.73,0.00214,0

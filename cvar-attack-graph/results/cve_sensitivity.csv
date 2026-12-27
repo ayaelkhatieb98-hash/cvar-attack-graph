@@ -1,0 +1,14 @@
+node,cve,epss,kev,same_decision,regret_usd,decision
+A,CVE-2025-1094,0.85361,0,True,0.0,1 arcs ['E1-A'] det=-
+A,CVE-2026-155101,0.08832,0,True,0.0,1 arcs ['E1-A'] det=-
+B,CVE-2024-8232,0.13075,0,False,51.9,"3 arcs ['B-D', 'C-D', 'E1-A'] det=-"
+B,CVE-2024-21852,0.01233,0,False,39.3,"2 arcs ['E1-A', 'E2-C'] det=-"
+C,CVE-2026-127167,0.0107,0,True,0.0,1 arcs ['E1-A'] det=-
+C,CVE-2024-21915,0.0099,0,True,0.0,1 arcs ['E1-A'] det=-
+D,CVE-2024-14033,0.00466,0,True,0.0,1 arcs ['E1-A'] det=-
+D,CVE-2026-89025,0.00423,0,True,0.0,1 arcs ['E1-A'] det=-
+T1,CVE-2024-6242,0.111,0,True,0.0,1 arcs ['E1-A'] det=-
+T1,CVE-2024-21916,0.00648,0,True,0.0,1 arcs ['E1-A'] det=-
+T2,CVE-2024-22808,0.00515,0,True,0.0,1 arcs ['E1-A'] det=-
+T3,CVE-2026-18782,0.00404,0,True,0.0,1 arcs ['E1-A'] det=-
+T3,CVE-2026-62495,0.00248,0,True,0.0,1 arcs ['E1-A'] det=-

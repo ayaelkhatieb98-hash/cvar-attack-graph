@@ -1,0 +1,23 @@
+graph 0 done
+graph 1 done
+graph 2 done
+graph 3 done
+graph 4 done
+
+lambda sweep (mean over 5 graphs, test world)
+   value    spend     E[L]  spend+E[L]   CVaR90   worst  arcs
+       0      288      119         407      144     190   2.8
+    0.25      324       85         409      101     130   2.8
+     0.5      324       85         409      101     130   2.8
+       1      444       24         468       29      38   3.6
+       2      456       19         475       22      31   3.8
+       4      492        8         500       10      12   3.8
+       8      540        0         540        0       0   4.0
+
+budget_frac sweep (mean over 5 graphs, test world)
+   value    spend     E[L]  spend+E[L]   CVaR90   worst  arcs
+    0.05      444       24         468       29      38   3.6
+     0.1      444       24         468       29      38   3.6
+    0.15      444       24         468       29      38   3.6
+    0.25      444       24         468       29      38   3.6
+     0.4      444       24         468       29      38   3.6

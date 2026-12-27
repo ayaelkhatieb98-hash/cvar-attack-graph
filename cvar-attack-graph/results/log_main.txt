@@ -1,0 +1,100 @@
+n=50 graph 0 done
+n=50 graph 1 done
+n=50 graph 2 done
+n=50 graph 3 done
+n=50 graph 4 done
+n=50 graph 5 done
+n=50 graph 6 done
+n=50 graph 7 done
+n=50 graph 8 done
+n=50 graph 9 done
+n=100 graph 0 done
+n=100 graph 1 done
+n=100 graph 2 done
+n=100 graph 3 done
+n=100 graph 4 done
+n=100 graph 5 done
+n=100 graph 6 done
+n=100 graph 7 done
+n=100 graph 8 done
+n=100 graph 9 done
+n=200 graph 0 done
+n=200 graph 1 done
+n=200 graph 2 done
+n=200 graph 3 done
+n=200 graph 4 done
+n=200 graph 5 done
+n=200 graph 6 done
+n=200 graph 7 done
+n=200 graph 8 done
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+n=200 graph 9 done
+
+=== n=50  (10 graphs, mean +- std; 1000 fresh scenarios) ===
+method                           objective  spend+E[L]   CVaR90   worst  arcs
+CVSS-input (Medina-style)        288+-80           288        0       0   2.1
+Risk-neutral                     299+-105          172      126     159   0.7
+CVaR (ours)                      250+-57           212       39      50   1.4
+Greedy (E[loss])                 346+-177          176      170     208   0.5
+Greedy (CVaR obj)                285+-91           190       95     121   0.8
+Benefit rank                     344+-175          193      151     186   0.7
+CVSS-rank                       2496+-163         2345      150     186  31.3
+No defense                       486+-234          213      273     331   0.0
+  CVaR minus Risk-neutral               objective         -48.3  95% CI +-60.2  (CVaR better on 5/10)
+  CVaR minus Risk-neutral               spend+E[loss]      39.5  95% CI +-36.7  (CVaR better on 0/10)
+  CVaR minus Risk-neutral               CVaR90            -87.8  95% CI +-72.4  (CVaR better on 5/10)
+  CVaR minus Risk-neutral               worst case       -109.6  95% CI +-90.9  (CVaR better on 5/10)
+  CVaR minus Greedy (CVaR obj)          objective         -34.7  95% CI +-56.8  (CVaR better on 3/10)
+  CVaR minus Greedy (CVaR obj)          spend+E[loss]      21.9  95% CI +-29.6  (CVaR better on 0/10)
+  CVaR minus Greedy (CVaR obj)          CVaR90            -56.6  95% CI +-70.5  (CVaR better on 3/10)
+  CVaR minus Greedy (CVaR obj)          worst case        -71.1  95% CI +-89.2  (CVaR better on 3/10)
+  CVaR minus CVSS-input (Medina-style)  objective         -37.8  95% CI +-38.0  (CVaR better on 5/10)
+  CVaR minus CVSS-input (Medina-style)  spend+E[loss]     -76.4  95% CI +-63.4  (CVaR better on 5/10)
+  CVaR minus CVSS-input (Medina-style)  CVaR90             38.7  95% CI +-33.2  (CVaR better on 0/10)
+  CVaR minus CVSS-input (Medina-style)  worst case         49.5  95% CI +-42.5  (CVaR better on 0/10)
+
+=== n=100  (10 graphs, mean +- std; 1000 fresh scenarios) ===
+method                           objective  spend+E[L]   CVaR90   worst  arcs
+CVSS-input (Medina-style)        582+-150          582        0       0   4.0
+Risk-neutral                     634+-175          404      230     282   2.0
+CVaR (ours)                      548+-119          467       80     102   3.2
+Greedy (E[loss])                 908+-250          482      426     507   0.4
+Greedy (CVaR obj)                782+-305          594      188     230   1.2
+Benefit rank                    1029+-384          506      523     626   0.8
+CVSS-rank                       4837+-357         4566      271     329  61.3
+No defense                      1280+-491          585      695     799   0.0
+  CVaR minus Risk-neutral               objective         -86.7  95% CI +-92.4  (CVaR better on 4/10)
+  CVaR minus Risk-neutral               spend+E[loss]      63.4  95% CI +-75.4  (CVaR better on 0/10)
+  CVaR minus Risk-neutral               CVaR90           -150.1  95% CI +-146.7  (CVaR better on 4/10)
+  CVaR minus Risk-neutral               worst case       -179.3  95% CI +-170.9  (CVaR better on 4/10)
+  CVaR minus Greedy (CVaR obj)          objective        -234.3  95% CI +-219.6  (CVaR better on 6/10)
+  CVaR minus Greedy (CVaR obj)          spend+E[loss]    -126.5  95% CI +-277.1  (CVaR better on 3/10)
+  CVaR minus Greedy (CVaR obj)          CVaR90           -107.8  95% CI +-131.9  (CVaR better on 4/10)
+  CVaR minus Greedy (CVaR obj)          worst case       -127.9  95% CI +-161.8  (CVaR better on 4/10)
+  CVaR minus CVSS-input (Medina-style)  objective         -34.5  95% CI +-48.4  (CVaR better on 4/10)
+  CVaR minus CVSS-input (Medina-style)  spend+E[loss]    -114.5  95% CI +-125.6  (CVaR better on 4/10)
+  CVaR minus CVSS-input (Medina-style)  CVaR90             80.1  95% CI +-96.4  (CVaR better on 0/10)
+  CVaR minus CVSS-input (Medina-style)  worst case        102.3  95% CI +-121.8  (CVaR better on 0/10)
+
+=== n=200  (10 graphs, mean +- std; 1000 fresh scenarios) ===
+method                           objective  spend+E[L]   CVaR90   worst  arcs
+CVSS-input (Medina-style)       1196+-115         1196        0       0   4.1
+Risk-neutral                    1352+-241          857      495     547   2.7
+CVaR (ours)                     1130+-112         1000      130     146   4.1
+Greedy (E[loss])                1553+-301          910      643     727   1.1
+Greedy (CVaR obj)               1233+-111         1132      100     112   0.4
+Benefit rank                    2099+-703         1112      987    1137   2.5
+CVSS-rank                       9983+-322         9341      643     734 122.4
+No defense                      2539+-873         1185     1354    1534   0.0
+  CVaR minus Risk-neutral               objective        -222.2  95% CI +-131.6  (CVaR better on 7/10)
+  CVaR minus Risk-neutral               spend+E[loss]     142.6  95% CI +-105.8  (CVaR better on 0/10)
+  CVaR minus Risk-neutral               CVaR90           -364.8  95% CI +-198.5  (CVaR better on 7/10)
+  CVaR minus Risk-neutral               worst case       -401.0  95% CI +-219.5  (CVaR better on 7/10)
+  CVaR minus Greedy (CVaR obj)          objective        -102.7  95% CI +-88.8  (CVaR better on 5/10)
+  CVaR minus Greedy (CVaR obj)          spend+E[loss]    -132.4  95% CI +-105.8  (CVaR better on 5/10)
+  CVaR minus Greedy (CVaR obj)          CVaR90             29.7  95% CI +-47.4  (CVaR better on 0/10)
+  CVaR minus Greedy (CVaR obj)          worst case         34.1  95% CI +-54.2  (CVaR better on 0/10)
+  CVaR minus CVSS-input (Medina-style)  objective         -66.0  95% CI +-60.6  (CVaR better on 5/10)
+  CVaR minus CVSS-input (Medina-style)  spend+E[loss]    -195.9  95% CI +-154.4  (CVaR better on 5/10)
+  CVaR minus CVSS-input (Medina-style)  CVaR90            130.0  95% CI +-110.6  (CVaR better on 0/10)
+  CVaR minus CVSS-input (Medina-style)  worst case        145.7  95% CI +-123.3  (CVaR better on 0/10)

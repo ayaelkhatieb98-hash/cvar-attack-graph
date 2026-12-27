@@ -1,0 +1,723 @@
+{
+ "budget_units": 10,
+ "total_units": 72,
+ "nodes": {
+  "Office PC (Outlook)": {
+   "cve": "CVE-2024-21413",
+   "S": 1.0,
+   "epss": 0.9466,
+   "kev": 1
+  },
+  "Collaboration client (Zoom)": {
+   "cve": "CVE-2026-53413",
+   "S": 0.42,
+   "epss": 0.05013,
+   "kev": 0
+  },
+  "Admin PC (Windows)": {
+   "cve": "CVE-2025-59287",
+   "S": 1.0,
+   "epss": 0.99999,
+   "kev": 1
+  },
+  "ERP server (SAP)": {
+   "cve": "CVE-2026-34256",
+   "S": 0.73,
+   "epss": 0.00257,
+   "kev": 0
+  },
+  "Enterprise database": {
+   "cve": "CVE-2025-1094",
+   "S": 0.57,
+   "epss": 0.85361,
+   "kev": 0
+  },
+  "DMZ router / firewall": {
+   "cve": "CVE-2024-14034",
+   "S": 1.0,
+   "epss": 0.00509,
+   "kev": 0
+  },
+  "DMZ data historian": {
+   "cve": "CVE-2023-39475",
+   "S": 1.0,
+   "epss": 0.63828,
+   "kev": 0
+  },
+  "SCADA server": {
+   "cve": "CVE-2024-8232",
+   "S": 1.0,
+   "epss": 0.13075,
+   "kev": 0
+  },
+  "Engineering workstation": {
+   "cve": "CVE-2026-127148",
+   "S": 1.0,
+   "epss": 0.02506,
+   "kev": 0
+  },
+  "MES server": {
+   "cve": "CVE-2026-49827",
+   "S": 1.0,
+   "epss": 0.00479,
+   "kev": 0
+  },
+  "Cell network router": {
+   "cve": "CVE-2024-14033",
+   "S": 1.0,
+   "epss": 0.00466,
+   "kev": 0
+  },
+  "Cell PLC A (Allen-Bradley)": {
+   "cve": "CVE-2024-6242",
+   "S": 0.46,
+   "epss": 0.111,
+   "kev": 0
+  },
+  "Cell PLC B (Siemens)": {
+   "cve": "CVE-2025-24811",
+   "S": 1.0,
+   "epss": 0.00639,
+   "kev": 0
+  },
+  "Cell PLC C (Micro800)": {
+   "cve": "CVE-2025-13823",
+   "S": 0.73,
+   "epss": 0.00214,
+   "kev": 0
+  },
+  "CNC-1 5-axis mill": {
+   "cve": "CVE-2024-22808",
+   "S": 1.0,
+   "epss": 0.00515,
+   "kev": 0
+  },
+  "CNC-2 mill": {
+   "cve": "CVE-2024-22811",
+   "S": 1.0,
+   "epss": 0.00441,
+   "kev": 0
+  },
+  "CNC-3 lathe": {
+   "cve": "CVE-2024-22808",
+   "S": 1.0,
+   "epss": 0.00515,
+   "kev": 0
+  },
+  "Robot cell": {
+   "cve": "CVE-2024-47100",
+   "S": 0.73,
+   "epss": 0.00269,
+   "kev": 0
+  },
+  "Heat-treatment furnace": {
+   "cve": "CVE-2025-7353",
+   "S": 1.0,
+   "epss": 0.00897,
+   "kev": 0
+  },
+  "Conveyor line": {
+   "cve": "CVE-2025-13823",
+   "S": 0.73,
+   "epss": 0.00214,
+   "kev": 0
+  }
+ },
+ "arcs": [
+  [
+   "E1 phishing e-mail -> Office PC",
+   4
+  ],
+  [
+   "E2 vendor remote access -> Collaboration client",
+   3
+  ],
+  [
+   "E2 vendor remote access -> DMZ router / firewall",
+   4
+  ],
+  [
+   "E3 maintenance laptop / USB -> Engineering workstation",
+   3
+  ],
+  [
+   "E3 maintenance laptop / USB -> Cell PLC A",
+   3
+  ],
+  [
+   "Office PC -> ERP server",
+   2
+  ],
+  [
+   "Office PC -> Admin PC",
+   1
+  ],
+  [
+   "Collaboration client -> Admin PC",
+   1
+  ],
+  [
+   "ERP server -> MES server",
+   3
+  ],
+  [
+   "ERP server -> Enterprise database",
+   1
+  ],
+  [
+   "Admin PC -> Enterprise database",
+   1
+  ],
+  [
+   "Admin PC -> DMZ router / firewall",
+   3
+  ],
+  [
+   "MES server -> SCADA server",
+   2
+  ],
+  [
+   "MES server -> Cell network router",
+   3
+  ],
+  [
+   "Enterprise database -> DMZ data historian",
+   3
+  ],
+  [
+   "DMZ router / firewall -> DMZ data historian",
+   1
+  ],
+  [
+   "DMZ router / firewall -> Engineering workstation",
+   3
+  ],
+  [
+   "DMZ router / firewall -> SCADA server",
+   3
+  ],
+  [
+   "DMZ data historian -> SCADA server",
+   2
+  ],
+  [
+   "Engineering workstation -> Cell network router",
+   3
+  ],
+  [
+   "Engineering workstation -> Cell PLC A",
+   2
+  ],
+  [
+   "Engineering workstation -> Cell PLC B",
+   2
+  ],
+  [
+   "SCADA server -> Cell network router",
+   3
+  ],
+  [
+   "Cell network router -> Cell PLC A",
+   2
+  ],
+  [
+   "Cell network router -> Cell PLC B",
+   2
+  ],
+  [
+   "Cell network router -> Cell PLC C",
+   2
+  ],
+  [
+   "Cell network router -> CNC-1 5-axis mill",
+   2
+  ],
+  [
+   "Cell network router -> CNC-3 lathe",
+   2
+  ],
+  [
+   "Cell PLC A -> CNC-1 5-axis mill",
+   1
+  ],
+  [
+   "Cell PLC A -> CNC-2 mill",
+   1
+  ],
+  [
+   "Cell PLC A -> Heat-treatment furnace",
+   1
+  ],
+  [
+   "Cell PLC B -> CNC-3 lathe",
+   1
+  ],
+  [
+   "Cell PLC B -> Robot cell",
+   1
+  ],
+  [
+   "Cell PLC C -> Conveyor line",
+   1
+  ]
+ ],
+ "summary": {
+  "CVaR (ours)": {
+   "metrics": {
+    "spend": 360.0,
+    "EL": 45.70752628635851,
+    "total": 405.70752628635853,
+    "CVaR": 55.07246726876284,
+    "worst": 76.02820818777387,
+    "obj": 460.7799935551214,
+    "arcs": 5,
+    "dets": ""
+   },
+   "modal": [
+    "Cell network router -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace",
+    "Cell PLC B -> Robot cell"
+   ],
+   "modal_freq": 20,
+   "distinct": 1,
+   "arcfreq": {
+    "Cell network router -> CNC-1 5-axis mill": 20,
+    "Cell PLC A -> CNC-1 5-axis mill": 20,
+    "Cell PLC A -> CNC-2 mill": 20,
+    "Cell PLC A -> Heat-treatment furnace": 20,
+    "Cell PLC B -> Robot cell": 20
+   }
+  },
+  "Risk-neutral": {
+   "metrics": {
+    "spend": 120.0,
+    "EL": 197.43434152059024,
+    "total": 317.43434152059024,
+    "CVaR": 233.02990534770632,
+    "worst": 270.64879098656667,
+    "obj": 550.4642468682965,
+    "arcs": 2,
+    "dets": ""
+   },
+   "modal": [
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace"
+   ],
+   "modal_freq": 20,
+   "distinct": 1,
+   "arcfreq": {
+    "Cell PLC A -> CNC-2 mill": 20,
+    "Cell PLC A -> Heat-treatment furnace": 20
+   }
+  },
+  "CVSS-input": {
+   "metrics": {
+    "spend": 600.0,
+    "EL": 0.0,
+    "total": 600.0,
+    "CVaR": 0.0,
+    "worst": 0.0,
+    "obj": 600.0,
+    "arcs": 8,
+    "dets": ""
+   },
+   "modal": [
+    "Cell network router -> CNC-1 5-axis mill",
+    "Cell network router -> CNC-3 lathe",
+    "Cell PLC A -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace",
+    "Cell PLC B -> CNC-3 lathe",
+    "Cell PLC B -> Robot cell",
+    "Cell PLC C -> Conveyor line"
+   ],
+   "modal_freq": 20,
+   "distinct": 1,
+   "arcfreq": {
+    "Cell network router -> CNC-1 5-axis mill": 20,
+    "Cell network router -> CNC-3 lathe": 20,
+    "Cell PLC A -> CNC-1 5-axis mill": 20,
+    "Cell PLC A -> CNC-2 mill": 20,
+    "Cell PLC A -> Heat-treatment furnace": 20,
+    "Cell PLC B -> CNC-3 lathe": 20,
+    "Cell PLC B -> Robot cell": 20,
+    "Cell PLC C -> Conveyor line": 20
+   }
+  },
+  "Greedy (E[loss])": {
+   "metrics": {
+    "spend": 120.0,
+    "EL": 197.43434152059024,
+    "total": 317.43434152059024,
+    "CVaR": 233.02990534770632,
+    "worst": 270.64879098656667,
+    "obj": 550.4642468682965,
+    "arcs": 2,
+    "dets": ""
+   },
+   "modal": [
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace"
+   ]
+  },
+  "Greedy (CVaR obj)": {
+   "metrics": {
+    "spend": 360.0,
+    "EL": 80.9321849082946,
+    "total": 440.93218490829463,
+    "CVaR": 100.27359438634453,
+    "worst": 123.46016436093099,
+    "obj": 541.2057792946391,
+    "arcs": 2,
+    "dets": ""
+   },
+   "modal": [
+    "E3 maintenance laptop / USB -> Engineering workstation",
+    "E3 maintenance laptop / USB -> Cell PLC A"
+   ]
+  },
+  "No defense": {
+   "metrics": {
+    "spend": 0.0,
+    "EL": 401.82388086868303,
+    "total": 401.82388086868303,
+    "CVaR": 491.8512385972938,
+    "worst": 610.7368226421751,
+    "obj": 893.6751194659769,
+    "arcs": 0,
+    "dets": ""
+   },
+   "modal": []
+  },
+  "Purdue boundary rule": {
+   "metrics": {
+    "spend": 540.0,
+    "EL": 401.82388086868303,
+    "total": 941.8238808686831,
+    "CVaR": 491.8512385972938,
+    "worst": 610.7368226421751,
+    "obj": 1433.6751194659769,
+    "arcs": 3,
+    "dets": ""
+   },
+   "modal": [
+    "ERP server -> MES server",
+    "Admin PC -> DMZ router / firewall",
+    "Enterprise database -> DMZ data historian"
+   ]
+  }
+ },
+ "worlds": {
+  "CVaR (ours)": {
+   "CVSS only": 2947,
+   "rho 0.1": 365,
+   "rho 0.3 (base)": 460,
+   "rho 0.5": 805,
+   "rho 0.7": 1593,
+   "kappa 5 (noisy)": 473,
+   "other CVEs": 418
+  },
+  "Risk-neutral": {
+   "CVSS only": 7230,
+   "rho 0.1": 188,
+   "rho 0.3 (base)": 554,
+   "rho 0.5": 1490,
+   "rho 0.7": 3755,
+   "kappa 5 (noisy)": 587,
+   "other CVEs": 482
+  },
+  "CVSS-input": {
+   "CVSS only": 600,
+   "rho 0.1": 600,
+   "rho 0.3 (base)": 600,
+   "rho 0.5": 600,
+   "rho 0.7": 600,
+   "kappa 5 (noisy)": 600,
+   "other CVEs": 600
+  },
+  "Greedy (CVaR obj)": {
+   "CVSS only": 11959,
+   "rho 0.1": 370,
+   "rho 0.3 (base)": 544,
+   "rho 0.5": 1380,
+   "rho 0.7": 3955,
+   "kappa 5 (noisy)": 567,
+   "other CVEs": 513
+  },
+  "Purdue boundary rule": {
+   "CVSS only": 12955,
+   "rho 0.1": 710,
+   "rho 0.3 (base)": 1443,
+   "rho 0.5": 2962,
+   "rho 0.7": 6030,
+   "kappa 5 (noisy)": 1519,
+   "other CVEs": 1470
+  }
+ },
+ "mean_regret": {
+  "CVaR (ours)": 532,
+  "Risk-neutral": 1564,
+  "CVSS-input": 123,
+  "Greedy (CVaR obj)": 2278,
+  "Purdue boundary rule": 3393
+ },
+ "rho": {
+  "0.05": {
+   "freq": 10,
+   "plan": []
+  },
+  "0.1": {
+   "freq": 9,
+   "plan": []
+  },
+  "0.2": {
+   "freq": 10,
+   "plan": [
+    "Cell PLC A -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace"
+   ]
+  },
+  "0.3": {
+   "freq": 10,
+   "plan": [
+    "Cell network router -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace",
+    "Cell PLC B -> Robot cell"
+   ]
+  },
+  "0.4": {
+   "freq": 10,
+   "plan": [
+    "Cell network router -> CNC-1 5-axis mill",
+    "Cell network router -> CNC-3 lathe",
+    "Cell PLC A -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace",
+    "Cell PLC B -> CNC-3 lathe",
+    "Cell PLC B -> Robot cell"
+   ]
+  },
+  "0.5": {
+   "freq": 10,
+   "plan": [
+    "Cell network router -> CNC-1 5-axis mill",
+    "Cell network router -> CNC-3 lathe",
+    "Cell PLC A -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace",
+    "Cell PLC B -> CNC-3 lathe",
+    "Cell PLC B -> Robot cell",
+    "Cell PLC C -> Conveyor line"
+   ]
+  },
+  "0.6": {
+   "freq": 10,
+   "plan": [
+    "Cell network router -> CNC-1 5-axis mill",
+    "Cell network router -> CNC-3 lathe",
+    "Cell PLC A -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace",
+    "Cell PLC B -> CNC-3 lathe",
+    "Cell PLC B -> Robot cell",
+    "Cell PLC C -> Conveyor line"
+   ]
+  },
+  "0.7": {
+   "freq": 10,
+   "plan": [
+    "Cell network router -> CNC-1 5-axis mill",
+    "Cell network router -> CNC-3 lathe",
+    "Cell PLC A -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace",
+    "Cell PLC B -> CNC-3 lathe",
+    "Cell PLC B -> Robot cell",
+    "Cell PLC C -> Conveyor line"
+   ]
+  },
+  "0.8": {
+   "freq": 10,
+   "plan": [
+    "Cell network router -> CNC-1 5-axis mill",
+    "Cell network router -> CNC-3 lathe",
+    "Cell PLC A -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace",
+    "Cell PLC B -> CNC-3 lathe",
+    "Cell PLC B -> Robot cell",
+    "Cell PLC C -> Conveyor line"
+   ]
+  }
+ },
+ "budget": {
+  "3": {
+   "used": 3,
+   "metrics": {
+    "spend": 180.0,
+    "EL": 144.69700892691938,
+    "total": 324.69700892691935,
+    "CVaR": 170.78154115048326,
+    "worst": 231.30712805641204,
+    "obj": 495.4785500774026,
+    "arcs": 3,
+    "dets": ""
+   },
+   "plan": [
+    "Cell PLC A -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace"
+   ]
+  },
+  "6": {
+   "used": 6,
+   "metrics": {
+    "spend": 360.0,
+    "EL": 45.70752628635851,
+    "total": 405.70752628635853,
+    "CVaR": 55.07246726876284,
+    "worst": 76.02820818777387,
+    "obj": 460.7799935551214,
+    "arcs": 5,
+    "dets": ""
+   },
+   "plan": [
+    "Cell network router -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace",
+    "Cell PLC B -> Robot cell"
+   ]
+  },
+  "9": {
+   "used": 6,
+   "metrics": {
+    "spend": 360.0,
+    "EL": 45.70752628635851,
+    "total": 405.70752628635853,
+    "CVaR": 55.07246726876284,
+    "worst": 76.02820818777387,
+    "obj": 460.7799935551214,
+    "arcs": 5,
+    "dets": ""
+   },
+   "plan": [
+    "Cell network router -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace",
+    "Cell PLC B -> Robot cell"
+   ]
+  },
+  "12": {
+   "used": 6,
+   "metrics": {
+    "spend": 360.0,
+    "EL": 45.70752628635851,
+    "total": 405.70752628635853,
+    "CVaR": 55.07246726876284,
+    "worst": 76.02820818777387,
+    "obj": 460.7799935551214,
+    "arcs": 5,
+    "dets": ""
+   },
+   "plan": [
+    "Cell network router -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace",
+    "Cell PLC B -> Robot cell"
+   ]
+  },
+  "18": {
+   "used": 6,
+   "metrics": {
+    "spend": 360.0,
+    "EL": 45.70752628635851,
+    "total": 405.70752628635853,
+    "CVaR": 55.07246726876284,
+    "worst": 76.02820818777387,
+    "obj": 460.7799935551214,
+    "arcs": 5,
+    "dets": ""
+   },
+   "plan": [
+    "Cell network router -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace",
+    "Cell PLC B -> Robot cell"
+   ]
+  },
+  "30": {
+   "used": 6,
+   "metrics": {
+    "spend": 360.0,
+    "EL": 45.70752628635851,
+    "total": 405.70752628635853,
+    "CVaR": 55.07246726876284,
+    "worst": 76.02820818777387,
+    "obj": 460.7799935551214,
+    "arcs": 5,
+    "dets": ""
+   },
+   "plan": [
+    "Cell network router -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-1 5-axis mill",
+    "Cell PLC A -> CNC-2 mill",
+    "Cell PLC A -> Heat-treatment furnace",
+    "Cell PLC B -> Robot cell"
+   ]
+  }
+ },
+ "rotate": {
+  "1": [
+   "Cell PLC A -> CNC-1 5-axis mill",
+   "Cell PLC A -> CNC-2 mill",
+   "Cell PLC A -> Heat-treatment furnace"
+  ],
+  "2": [
+   "Cell PLC A -> CNC-1 5-axis mill",
+   "Cell PLC A -> CNC-2 mill",
+   "Cell PLC A -> Heat-treatment furnace"
+  ],
+  "3": [
+   "Cell PLC A -> CNC-1 5-axis mill",
+   "Cell PLC A -> CNC-2 mill",
+   "Cell PLC A -> Heat-treatment furnace"
+  ],
+  "4": [
+   "Cell PLC A -> CNC-1 5-axis mill",
+   "Cell PLC A -> CNC-2 mill",
+   "Cell PLC A -> Heat-treatment furnace"
+  ],
+  "5": [
+   "Cell network router -> CNC-1 5-axis mill",
+   "Cell PLC A -> CNC-1 5-axis mill",
+   "Cell PLC A -> CNC-2 mill",
+   "Cell PLC A -> Heat-treatment furnace",
+   "Cell PLC B -> Robot cell"
+  ],
+  "6": [
+   "Cell PLC A -> CNC-1 5-axis mill",
+   "Cell PLC A -> CNC-2 mill",
+   "Cell PLC A -> Heat-treatment furnace"
+  ],
+  "7": [
+   "Cell PLC A -> CNC-1 5-axis mill",
+   "Cell PLC A -> CNC-2 mill",
+   "Cell PLC A -> Heat-treatment furnace"
+  ],
+  "8": [
+   "E3 maintenance laptop / USB -> Engineering workstation",
+   "Cell PLC A -> CNC-1 5-axis mill",
+   "Cell PLC A -> CNC-2 mill",
+   "Cell PLC A -> Heat-treatment furnace"
+  ]
+ }
+}

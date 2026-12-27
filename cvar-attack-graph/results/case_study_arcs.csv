@@ -1,0 +1,35 @@
+arc,cost_units
+E1 phishing e-mail -> Office PC,4
+E2 vendor remote access -> Collaboration client,3
+E2 vendor remote access -> DMZ router / firewall,4
+E3 maintenance laptop / USB -> Engineering workstation,3
+E3 maintenance laptop / USB -> Cell PLC A,3
+Office PC -> ERP server,2
+Office PC -> Admin PC,1
+Collaboration client -> Admin PC,1
+ERP server -> MES server,3
+ERP server -> Enterprise database,1
+Admin PC -> Enterprise database,1
+Admin PC -> DMZ router / firewall,3
+MES server -> SCADA server,2
+MES server -> Cell network router,3
+Enterprise database -> DMZ data historian,3
+DMZ router / firewall -> DMZ data historian,1
+DMZ router / firewall -> Engineering workstation,3
+DMZ router / firewall -> SCADA server,3
+DMZ data historian -> SCADA server,2
+Engineering workstation -> Cell network router,3
+Engineering workstation -> Cell PLC A,2
+Engineering workstation -> Cell PLC B,2
+SCADA server -> Cell network router,3
+Cell network router -> Cell PLC A,2
+Cell network router -> Cell PLC B,2
+Cell network router -> Cell PLC C,2
+Cell network router -> CNC-1 5-axis mill,2
+Cell network router -> CNC-3 lathe,2
+Cell PLC A -> CNC-1 5-axis mill,1
+Cell PLC A -> CNC-2 mill,1
+Cell PLC A -> Heat-treatment furnace,1
+Cell PLC B -> CNC-3 lathe,1
+Cell PLC B -> Robot cell,1
+Cell PLC C -> Conveyor line,1

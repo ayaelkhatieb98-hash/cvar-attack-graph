@@ -1,0 +1,88 @@
+plant: 23 nodes, 34 arcs, total cost 72 units, budget 10 units (15%)
+   3 Office PC (Outlook)            CVE-2024-21413   S=1.00 EPSS=0.947 KEV=1
+   4 Collaboration client (Zoom)    CVE-2026-53413   S=0.42 EPSS=0.050 KEV=0
+   5 Admin PC (Windows)             CVE-2025-59287   S=1.00 EPSS=1.000 KEV=1
+   6 ERP server (SAP)               CVE-2026-34256   S=0.73 EPSS=0.003 KEV=0
+   7 Enterprise database            CVE-2025-1094    S=0.57 EPSS=0.854 KEV=0
+   8 DMZ router / firewall          CVE-2024-14034   S=1.00 EPSS=0.005 KEV=0
+   9 DMZ data historian             CVE-2023-39475   S=1.00 EPSS=0.638 KEV=0
+  10 SCADA server                   CVE-2024-8232    S=1.00 EPSS=0.131 KEV=0
+  11 Engineering workstation        CVE-2026-127148  S=1.00 EPSS=0.025 KEV=0
+  12 MES server                     CVE-2026-49827   S=1.00 EPSS=0.005 KEV=0
+  13 Cell network router            CVE-2024-14033   S=1.00 EPSS=0.005 KEV=0
+  14 Cell PLC A (Allen-Bradley)     CVE-2024-6242    S=0.46 EPSS=0.111 KEV=0
+  15 Cell PLC B (Siemens)           CVE-2025-24811   S=1.00 EPSS=0.006 KEV=0
+  16 Cell PLC C (Micro800)          CVE-2025-13823   S=0.73 EPSS=0.002 KEV=0
+  17 CNC-1 5-axis mill              CVE-2024-22808   S=1.00 EPSS=0.005 KEV=0
+  18 CNC-2 mill                     CVE-2024-22811   S=1.00 EPSS=0.004 KEV=0
+  19 CNC-3 lathe                    CVE-2024-22808   S=1.00 EPSS=0.005 KEV=0
+  20 Robot cell                     CVE-2024-47100   S=0.73 EPSS=0.003 KEV=0
+  21 Heat-treatment furnace         CVE-2025-7353    S=1.00 EPSS=0.009 KEV=0
+  22 Conveyor line                  CVE-2025-13823   S=0.73 EPSS=0.002 KEV=0
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+
+CVaR (ours): modal plan in 20/20 samples (1 distinct plans)
+   plan: ['Cell network router -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace', 'Cell PLC B -> Robot cell']
+   metrics: spend=360, EL=46, total=406, CVaR=55, worst=76, obj=461, arcs=5, dets=
+   arc frequency over samples: {'Cell network router -> CNC-1 5-axis mill': 20, 'Cell PLC A -> CNC-1 5-axis mill': 20, 'Cell PLC A -> CNC-2 mill': 20, 'Cell PLC A -> Heat-treatment furnace': 20, 'Cell PLC B -> Robot cell': 20}
+
+Risk-neutral: modal plan in 20/20 samples (1 distinct plans)
+   plan: ['Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace']
+   metrics: spend=120, EL=197, total=317, CVaR=233, worst=271, obj=550, arcs=2, dets=
+   arc frequency over samples: {'Cell PLC A -> CNC-2 mill': 20, 'Cell PLC A -> Heat-treatment furnace': 20}
+
+CVSS-input: modal plan in 20/20 samples (1 distinct plans)
+   plan: ['Cell network router -> CNC-1 5-axis mill', 'Cell network router -> CNC-3 lathe', 'Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace', 'Cell PLC B -> CNC-3 lathe', 'Cell PLC B -> Robot cell', 'Cell PLC C -> Conveyor line']
+   metrics: spend=600, EL=0, total=600, CVaR=0, worst=0, obj=600, arcs=8, dets=
+   arc frequency over samples: {'Cell network router -> CNC-1 5-axis mill': 20, 'Cell network router -> CNC-3 lathe': 20, 'Cell PLC A -> CNC-1 5-axis mill': 20, 'Cell PLC A -> CNC-2 mill': 20, 'Cell PLC A -> Heat-treatment furnace': 20, 'Cell PLC B -> CNC-3 lathe': 20, 'Cell PLC B -> Robot cell': 20, 'Cell PLC C -> Conveyor line': 20}
+
+Greedy (E[loss]): ['Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace']
+   spend=120, EL=197, total=317, CVaR=233, worst=271, obj=550, arcs=2, dets=
+
+Greedy (CVaR obj): ['E3 maintenance laptop / USB -> Engineering workstation', 'E3 maintenance laptop / USB -> Cell PLC A']
+   spend=360, EL=81, total=441, CVaR=100, worst=123, obj=541, arcs=2, dets=
+
+No defense: []
+   spend=0, EL=402, total=402, CVaR=492, worst=611, obj=894, arcs=0, dets=
+
+Purdue boundary rule (block zone-crossing arcs from the top): ['ERP server -> MES server', 'Admin PC -> DMZ router / firewall', 'Enterprise database -> DMZ data historian']
+   spend=540, EL=402, total=942, CVaR=492, worst=611, obj=1434, arcs=3, dets=
+
+Objective in alternative worlds:
+plan                         CVSS only       rho 0.1 rho 0.3 (base       rho 0.5       rho 0.7 kappa 5 (nois    other CVEs
+CVaR (ours)                       2947           365           460           805          1593           473           418
+Risk-neutral                      7230           188           554          1490          3755           587           482
+CVSS-input                         600           600           600           600           600           600           600
+Greedy (CVaR obj)                11959           370           544          1380          3955           567           513
+Purdue boundary rule             12955           710          1443          2962          6030          1519          1470
+mean regret over worlds: {'CVaR (ours)': 532, 'Risk-neutral': 1564, 'CVSS-input': 123, 'Greedy (CVaR obj)': 2278, 'Purdue boundary rule': 3393}
+
+rho sweep (CVaR plan, 10 samples, modal):
+  rho=0.05 10/10  0 items: []
+  rho=0.1  9/10  0 items: []
+  rho=0.2  10/10  3 items: ['Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace']
+  rho=0.3  10/10  5 items: ['Cell network router -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace', 'Cell PLC B -> Robot cell']
+  rho=0.4  10/10  7 items: ['Cell network router -> CNC-1 5-axis mill', 'Cell network router -> CNC-3 lathe', 'Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace', 'Cell PLC B -> CNC-3 lathe', 'Cell PLC B -> Robot cell']
+  rho=0.5  10/10  8 items: ['Cell network router -> CNC-1 5-axis mill', 'Cell network router -> CNC-3 lathe', 'Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace', 'Cell PLC B -> CNC-3 lathe', 'Cell PLC B -> Robot cell', 'Cell PLC C -> Conveyor line']
+  rho=0.6  10/10  8 items: ['Cell network router -> CNC-1 5-axis mill', 'Cell network router -> CNC-3 lathe', 'Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace', 'Cell PLC B -> CNC-3 lathe', 'Cell PLC B -> Robot cell', 'Cell PLC C -> Conveyor line']
+  rho=0.7  10/10  8 items: ['Cell network router -> CNC-1 5-axis mill', 'Cell network router -> CNC-3 lathe', 'Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace', 'Cell PLC B -> CNC-3 lathe', 'Cell PLC B -> Robot cell', 'Cell PLC C -> Conveyor line']
+  rho=0.8  10/10  8 items: ['Cell network router -> CNC-1 5-axis mill', 'Cell network router -> CNC-3 lathe', 'Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace', 'Cell PLC B -> CNC-3 lathe', 'Cell PLC B -> Robot cell', 'Cell PLC C -> Conveyor line']
+
+budget sweep (CVaR, trained sample 0):
+  budget  3: used 3, spend 180, E[L] 145, CVaR90 171, obj 495, plan ['Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace']
+  budget  6: used 6, spend 360, E[L] 46, CVaR90 55, obj 461, plan ['Cell network router -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace', 'Cell PLC B -> Robot cell']
+  budget  9: used 6, spend 360, E[L] 46, CVaR90 55, obj 461, plan ['Cell network router -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace', 'Cell PLC B -> Robot cell']
+  budget 12: used 6, spend 360, E[L] 46, CVaR90 55, obj 461, plan ['Cell network router -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace', 'Cell PLC B -> Robot cell']
+  budget 18: used 6, spend 360, E[L] 46, CVaR90 55, obj 461, plan ['Cell network router -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace', 'Cell PLC B -> Robot cell']
+  budget 30: used 6, spend 360, E[L] 46, CVaR90 55, obj 461, plan ['Cell network router -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace', 'Cell PLC B -> Robot cell']
+
+CVE-assignment sensitivity (rotate ranking, CVaR plan):
+  rotate 1: ('Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace')
+  rotate 2: ('Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace')
+  rotate 3: ('Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace')
+  rotate 4: ('Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace')
+  rotate 5: same as base
+  rotate 6: ('Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace')
+  rotate 7: ('Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace')
+  rotate 8: ('E3 maintenance laptop / USB -> Engineering workstation', 'Cell PLC A -> CNC-1 5-axis mill', 'Cell PLC A -> CNC-2 mill', 'Cell PLC A -> Heat-treatment furnace')
+  same plan in 1/8

@@ -1,0 +1,17 @@
+graph 0
+graph 1
+graph 2
+graph 3
+graph 4
+graph 5
+graph 6
+graph 7
+graph 8
+graph 9
+ units   used   spend    E[L]  spend+E[L]  CVaR90  worst    obj  arcs
+     2    0.8     428     224         652     268    332    920   0.7
+     4    2.7     242     261         503     321    396    825   1.6
+     6    3.6     216     203         419     246    312    665   2.0
+     8    5.3     318     124         442     152    195    594   2.8
+    12    6.7     402      65         467      80    102    548   3.2
+    20    6.7     402      65         467      80    102    548   3.2

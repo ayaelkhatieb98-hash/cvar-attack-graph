@@ -1,0 +1,6 @@
+g0 rmin=0.0 secs=64 gap=0.000 arcs=0 dets=['Vibration', 'ReZeroing'] spend=1300 total=1300 CVaR=0 worst=0
+g0 rmin=0.5 secs=139 gap=0.009 arcs=3 dets=['Vibration'] spend=1000 total=1483 CVaR=541 worst=606
+g1 rmin=0.0 secs=33 gap=0.000 arcs=0 dets=['Vibration', 'ReZeroing'] spend=1300 total=1300 CVaR=0 worst=0
+g1 rmin=0.5 secs=150 gap=0.098 arcs=5 dets=['Vibration'] spend=1120 total=1683 CVaR=618 worst=704
+g2 rmin=0.0 secs=42 gap=0.000 arcs=0 dets=['Vibration', 'ReZeroing'] spend=1300 total=1300 CVaR=0 worst=0
+g2 rmin=0.5 secs=150 gap=0.070 arcs=5 dets=['Vibration'] spend=880 total=1537 CVaR=726 worst=875

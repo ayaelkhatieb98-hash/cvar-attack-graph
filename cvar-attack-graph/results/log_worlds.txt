@@ -1,0 +1,21 @@
+graph 0 done
+graph 1 done
+graph 2 done
+graph 3 done
+graph 4 done
+graph 5 done
+graph 6 done
+graph 7 done
+graph 8 done
+graph 9 done
+
+Mean objective by test world (rows = plan, columns = world)
+plan                           CVSS only         rho 0.1  rho 0.3 (base)         rho 0.5         rho 0.7  kappa 5 (noisy      other CVEs  avg regret  max regret
+CVSS-input                           582             582             582             582             582             582             582        62.1       377.3
+RN rho0.3                          11971             280             635            1574            3700             703             864      2298.1     11388.7
+CVaR rho0.3                         6278             419             548             935            1891             570             763      1109.4      5696.1
+RN rho0.1                          18097             230            1086            2936            6656            1228            1273      3981.1     17515.4
+CVaR rho0.1                        17399             205             851            2450            5920             966            1173      3617.8     16817.2
+RN rho0.5                           2178             537             561             625             791             563             628       320.6      1596.4
+CVaR rho0.5                          582             582             582             582             582             582             582        62.1       377.3
+Greedy E[loss] rho0.3              16133             280             908            2348            5480            1027            1133      3381.4     15551.4

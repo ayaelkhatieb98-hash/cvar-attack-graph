@@ -1,0 +1,37 @@
+{
+ "A": [
+  "Database server",
+  "CVE-2026-127507",
+  "2026-12-15, EPSS 0.506: Vulnerability in the XML Database component of Oracle Database Server.  Supported versions"
+ ],
+ "B": [
+  "SCADA system",
+  "CVE-2026-8603",
+  "2026-05-19, EPSS 0.014: In ScadaBR version 1.2.0, an OS Command Injection vulnerability could allow an attacker to"
+ ],
+ "C": [
+  "Engineering station software",
+  "CVE-2026-127148",
+  "2026-11-30, EPSS 0.025: The CmpChannelMgr and CmpChannelMgrEmbedded components of the CODESYS Control runtime syst"
+ ],
+ "D": [
+  "Industrial router",
+  "CVE-2024-14034",
+  "2026-04-02, EPSS 0.005: Hirschmann HiEOS devices versions prior to 01.1.00 contain an authentication bypass vulner"
+ ],
+ "T1": [
+  "Allen-Bradley PLC",
+  "CVE-2025-7353",
+  "2025-08-14, EPSS 0.009: A security issue exists due to the web-based debugger agent enabled on Rockwell Automation"
+ ],
+ "T2": [
+  "Fanuc CNC controller",
+  "CVE-2024-22811",
+  "2024-04-22, EPSS 0.004: An issue in Tormach xsTECH CNC Router, PathPilot Controller v2.9.6 allows attackers to cau"
+ ],
+ "T3": [
+  "Siemens MES",
+  "CVE-2026-49827",
+  "2026-08-13, EPSS 0.005: WebErpMesv2 is a Resource Management and Manufacturing execution system Web for industry. "
+ ]
+}
